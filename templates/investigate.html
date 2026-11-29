@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SENTINEL | IP Investigation</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <h1>SENTINEL SECURITY</h1>
+
+    <h2>IP Investigation Centre</h2>
+
+    <p>Investigate login activity by IP address.</p>
+
+    <form method="GET" action="{{ url_for('investigate') }}">
+
+        <label>IP Address</label>
+
+        <input
+            type="text"
+            name="ip"
+            placeholder="Example: 127.0.0.1"
+            value="{{ searched_ip }}"
+            required
+        >
+
+        <button type="submit">Investigate IP</button>
+
+    </form>
+
+    {% if error %}
+
+        <p class="failed">{{ error }}</p>
+
+    {% endif %}
+
+    {% if results %}
+
+        <h3>Investigation Results</h3>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Attempts</p>
+                <h2>{{ results.total }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Successful</p>
+                <h2 class="success">
+                    {{ results.successful }}
+                </h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Failed</p>
+                <h2 class="failed">
+                    {{ results.failed }}
+                </h2>
+            </div>
+
+        </div>
+
+        <h3>Activity History</h3>
+
+        {% for event in events %}
+
+            <div class="event">
+
+                <p>Username: {{ event.username }}</p>
+
+                <p>
+                    Status:
+
+                    {% if event.success == 1 %}
+                        <span class="success">Successful</span>
+                    {% else %}
+                        <span class="failed">Failed</span>
+                    {% endif %}
+                </p>
+
+                <small>{{ event.created_at }}</small>
+
+            </div>
+
+        {% else %}
+
+            <p>No activity found.</p>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
