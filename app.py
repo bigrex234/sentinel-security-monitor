@@ -1,6 +1,7 @@
 import ipaddress
 import sqlite3
 import os
+from detection import detect_threats
 
 from flask import (
     Flask, render_template, request,
@@ -87,6 +88,7 @@ def login():
 
 
 
+
 @app.route("/dashboard")
 def dashboard():
 
@@ -95,7 +97,7 @@ def dashboard():
 
     connection = get_db()
 
-    # Get the latest 20 login events
+    # Get recent login activity
     events = connection.execute("""
         SELECT *
         FROM login_events
@@ -108,57 +110,25 @@ def dashboard():
         SELECT
             COUNT(*) AS total,
             COALESCE(SUM(success), 0) AS successful,
-            COALESCE(SUM(CASE
-                WHEN success = 0 THEN 1
-                ELSE 0
-            END), 0) AS failed
+            COALESCE(SUM(
+                CASE WHEN success = 0 THEN 1 ELSE 0 END
+            ), 0) AS failed
         FROM login_events
     """).fetchone()
 
-    # Detect suspicious IP addresses
-    alerts = connection.execute("""
-        SELECT
-            ip_address,
-            COUNT(*) AS failed_attempts
-        FROM login_events
-        WHERE success = 0
-        AND created_at >= datetime('now', '-5 minutes')
-        AND ip_address IS NOT NULL
-        GROUP BY ip_address
-        HAVING COUNT(*) >= 5
-    """).fetchall()
+    # Run the advanced detection engine
+    threats = detect_threats(connection)
 
     connection.close()
-
-    # Assign severity levels
-    threat_alerts = []
-
-    for alert in alerts:
-
-        attempts = alert["failed_attempts"]
-
-        if attempts >= 20:
-            severity = "CRITICAL"
-
-        elif attempts >= 10:
-            severity = "HIGH"
-
-        else:
-            severity = "MEDIUM"
-
-        threat_alerts.append({
-            "ip_address": alert["ip_address"],
-            "failed_attempts": attempts,
-            "severity": severity
-        })
 
     return render_template(
         "dashboard.html",
         username=session["username"],
         events=events,
-        alerts=threat_alerts,
-        stats=stats
+        stats=stats,
+        threats=threats
     )
+
 
 
 @app.route("/logout", methods=["POST"])

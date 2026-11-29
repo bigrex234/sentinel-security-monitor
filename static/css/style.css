@@ -167,3 +167,22 @@ button:hover {
         grid-template-columns: 1fr;
     }
 }
+
+.alert {
+    background: #3b1720;
+    border: 1px solid #ef4444;
+    border-left: 5px solid #ef4444;
+    padding: 16px;
+    margin: 15px 0;
+    border-radius: 8px;
+}
+
+.alert h4 {
+    color: #fca5a5;
+    margin-bottom: 8px;
+}
+
+.alert strong {
+    color: #f87171;
+    letter-spacing: 1px;
+}

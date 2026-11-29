@@ -23,7 +23,39 @@
 
     <p>Security Monitoring Center</p>
 
-    <h3>Security Statistics</h3>
+
+    <h3>Advanced Threat Detection</h3>
+
+        {% if threats %}
+
+            {% for threat in threats %}
+
+                <div class="alert">
+
+                    <strong>{{ threat.severity }} THREAT</strong>
+
+                    <h4>{{ threat.type }}</h4>
+
+                    <p>
+                        Source: {{ threat.source }}
+                    </p>
+
+                    <p>
+                        Details: {{ threat.details }}
+                    </p>
+
+                    <p>Investigation recommended.</p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No suspicious patterns detected.</p>
+
+        {% endif %}
+
 
     <div class="stats-grid">
 
