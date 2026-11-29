@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SENTINEL | Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <h1>SENTINEL SECURITY</h1>
+
+    <h2>Welcome, {{ username }}</h2>
+
+    <p>Security Monitoring Center</p>
+
+    <h3>Security Statistics</h3>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Attempts</p>
+            <h2>{{ stats.total }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Successful</p>
+            <h2 class="success">{{ stats.successful }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Failed</p>
+            <h2 class="failed">{{ stats.failed }}</h2>
+        </div>
+
+    </div>
+
+    <h3>System Status</h3>
+
+    <div class="status">
+        <p>System: Online</p>
+        <p>Login Monitoring: Active</p>
+    </div>
+
+    <h3>Threat Detection Alerts</h3>
+
+    {% if alerts %}
+
+        {% for alert in alerts %}
+
+            <div class="alert">
+
+                <strong>{{ alert.severity }} THREAT</strong>
+
+                <p>IP Address: {{ alert.ip_address }}</p>
+
+                <p>
+                    Failed Attempts:
+                    {{ alert.failed_attempts }}
+                </p>
+
+                <p>Investigation recommended.</p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No suspicious login patterns detected.</p>
+
+    {% endif %}
+
+    <h3>Recent Login Activity</h3>
+
+    <div class="events">
+
+        {% for event in events %}
+
+            <div class="event">
+
+                <p>Username: {{ event.username }}</p>
+
+                <p>IP Address: {{ event.ip_address }}</p>
+
+                <p>
+                    Status:
+
+                    {% if event.success == 1 %}
+                        <span class="success">Successful</span>
+                    {% else %}
+                        <span class="failed">Failed</span>
+                    {% endif %}
+                </p>
+
+                <small>{{ event.created_at }}</small>
+
+            </div>
+
+        {% else %}
+
+            <p>No login events recorded yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <form action="{{ url_for('logout') }}" method="POST">
+        <button type="submit">Logout</button>
+    </form>
+
+</div>
+
+</body>
+</html>
